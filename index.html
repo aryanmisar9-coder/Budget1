@@ -116,6 +116,34 @@ body::after{background:var(--orb,#0ea5e9)}
 #ind{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 26%,transparent),color-mix(in srgb,var(--acc) 12%,transparent));box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 4px 14px color-mix(in srgb,var(--acc) 25%,transparent);transition:transform .6s var(--sp),width .6s var(--sp)}
 #fab{bottom:calc(96px + env(safe-area-inset-bottom,0px));right:max(18px,calc(50% - 190px));transition:transform .35s var(--sp)}
 #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+
+/* smooth mode: cheap effects only (transform + opacity), no heavy blur */
+body::before,body::after{animation:none!important;filter:none!important;will-change:auto;border-radius:50%;width:520px;height:520px;opacity:.55}
+body::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 38%,transparent),transparent)}
+body::after{background:radial-gradient(closest-side,color-mix(in srgb,var(--orb,#0ea5e9) 30%,transparent),transparent)}
+.card,.panel{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card{background:color-mix(in srgb,var(--card) 90%,transparent)}
+.panel{background:var(--bg)}
+#tabs{-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+#tabs,#fab,.panel,#ind{will-change:transform}
+html{touch-action:manipulation}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+#view.an>*{animation:rise .45s var(--sp) backwards}
+@keyframes fillw{from{transform:scaleX(0)}}
+.bar i,.sbar i{transform-origin:left}
+
+:root:not([data-fx="full"]) body::before,:root:not([data-fx="full"]) body::after{filter:none;animation:none;will-change:auto;border-radius:50%;width:460px;height:460px;opacity:.3}
+:root:not([data-fx="full"]) body::before{background:radial-gradient(circle,var(--acc),transparent 68%)}
+:root:not([data-fx="full"]) body::after{background:radial-gradient(circle,var(--orb,#0ea5e9),transparent 68%)}
+:root:not([data-fx="full"]) .card,:root:not([data-fx="full"]) .panel{-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:not([data-fx="full"]) .card{background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.05)}
+:root:not([data-fx="full"]) .panel{background:var(--bg)}
+:root:not([data-fx="full"]) #tabs{-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
+:root:not([data-fx="full"]) .hero{box-shadow:0 8px 20px color-mix(in srgb,var(--acc) 30%,transparent)}
+@keyframes rise2{from{opacity:0;transform:translateY(12px)}}
+:root:not([data-fx="full"]) #view.an>*{animation:rise2 .4s cubic-bezier(.22,1,.36,1) backwards}
+:root:not([data-fx="full"]) #view.an .donut svg{animation:none}
+body{overscroll-behavior-y:none}#tabs,#fab{will-change:transform}
 </style>
 </head>
 <body>
@@ -163,7 +191,7 @@ var r2=function(n){return Math.round(n*100)/100};
 var money=function(n){return S.cur+n.toLocaleString(undefined,{maximumFractionDigits:2})};
 var save=function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 var pad=function(n){return('0'+n).slice(-2)},ds=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-function theme(){var r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);r.style.setProperty('--acc',S.accent);r.dataset.preset=S.preset||'aurora';r.dataset.black=S.black?'1':'0';r.style.setProperty('--orb',(PRE[S.preset]||PRE.aurora)[1])}
+function theme(){var r=document.documentElement;if(S.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',S.theme);r.style.setProperty('--acc',S.accent);r.dataset.preset=S.preset||'aurora';r.dataset.black=S.black?'1':'0';r.dataset.fx=S.fx==='full'?'full':'lite';r.style.setProperty('--orb',(PRE[S.preset]||PRE.aurora)[1])}
 function fday(ts){var d=new Date(ts),y=new Date(now);y.setDate(y.getDate()-1);if(ds(d)===ds(now))return'Today';if(ds(d)===ds(y))return'Yesterday';return d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
 function md(v){
   var y=Math.floor(v/12),m=v%12,r={sp:0,by:{},list:[],prev:0,y:y,m:m,dim:new Date(y,m+1,0).getDate()};
@@ -242,6 +270,7 @@ function sett(){
   h+='<label>Appearance</label><div class="seg">'+['auto','light','dark'].map(function(t){return'<button data-a="th" data-v="'+t+'" class="'+(S.theme===t?'on':'')+'">'+t[0].toUpperCase()+t.slice(1)+'</button>'}).join('')+'</div>';
   h+='<label>Accent colour</label><div class="sw">'+ACC.map(function(c){return'<button data-a="ac" data-v="'+c+'" class="'+(S.accent===c?'on':'')+'" style="background:'+c+'" aria-label="Accent '+c+'"></button>'}).join('')+'</div></div>';
   h+='<div class="card set"><label>Theme</label><div class="pre">'+Object.keys(PRE).map(function(k){return'<button data-a="pre" data-v="'+k+'" class="'+((S.preset||'aurora')===k?'on':'')+'" style="background:linear-gradient(135deg,'+PRE[k][0]+','+PRE[k][1]+')">'+k+'</button>'}).join('')+'</div><label>Pure black dark mode</label><div class="seg"><button data-a="blk" data-v="1" class="'+(S.black?'on':'')+'">On</button><button data-a="blk" data-v="" class="'+(S.black?'':'on')+'">Off</button></div><label>Haptic feedback</label><div class="seg"><button data-a="hap" data-v="1" class="'+(S.haptic?'on':'')+'">On</button><button data-a="hap" data-v="" class="'+(S.haptic?'':'on')+'">Off</button></div></div>';
+  h+='<div class="card set"><label>Visual effects</label><div class="seg"><button data-a="fx" data-v="lite" class="'+(S.fx==='full'?'':'on')+'">Smooth</button><button data-a="fx" data-v="full" class="'+(S.fx==='full'?'on':'')+'">Full glass</button></div><div class="sm">Smooth is lighter and faster. Full glass looks fancier but can lag on some phones.</div></div>';
   h+='<div class="card set"><label>App icon and logo</label><div class="sm" style="margin:0">Pick any photo. Use it as the logo in the app, or save icon files to upload to GitHub for your home screen icon.</div><input id="ip" type="file" accept="image/*" style="margin-top:10px"><div id="ipv"></div></div>';
   h+='<div class="card set"><label>Recurring monthly</label>'+(S.rec.length?S.rec.map(function(r){return'<div class="row" style="cursor:default"><div class="m"><div class="n">'+esc(r.note||r.cat)+'</div><div class="d">Day '+r.day+' · '+esc(money(r.amt))+'</div></div><button class="btn red" data-a="rdel" data-id="'+esc(r.id)+'">Remove</button></div>'}).join(''):'<div class="sm" style="margin:0">Tick “Repeat every month” when adding an expense, such as rent or a subscription.</div>')+'</div>';
   h+='<div class="card set"><label>My categories</label>'+(S.cats.length?S.cats.map(function(c){return'<div class="row" style="cursor:default"><div class="ic" style="background:var(--line)">'+esc(c.e)+'</div><div class="m"><div class="n">'+esc(c.n)+'</div></div><button class="btn red" data-a="cdel" data-c="'+esc(c.n)+'">Remove</button></div>'}).join(''):'<div class="sm" style="margin:0">Add your own from the + sheet: tap New next to the categories, then choose any emoji and name.</div>')+'</div>';
@@ -288,7 +317,7 @@ function saveStack(){
   else{var id=String(Date.now());S.stacks.push({id:id,n:nm,e:g||'📁'});if($('sh').classList.contains('on'))pstk=id;openK[id]=true}
   save();closeS();if($('sh').classList.contains('on'))stkChips();render();toast(es?'Stack updated':'Stack created');
 }
-function act(a,e,el){fx=/^(tab|prev|next|sf|goset|fc)$/.test(a);
+function act(a,e,el){fx=/^(tab|prev|next|goset)$/.test(a);
   if(a==='prev'){vm--;render()}
   else if(a==='next'){if(vm<cm){vm++;render()}}
   else if(a==='tab'){tab=e.t;scrollTo(0,0);render()}
@@ -303,6 +332,7 @@ function act(a,e,el){fx=/^(tab|prev|next|sf|goset|fc)$/.test(a);
   else if(a==='pre'){S.preset=e.v;S.accent=PRE[e.v][0];theme();save();render()}
   else if(a==='blk'){S.black=!!e.v;theme();save();render()}
   else if(a==='hap'){S.haptic=!!e.v;save();render()}
+  else if(a==='fx'){S.fx=e.v;theme();save();render()}
   else if(a==='rdel'){S.rec=S.rec.filter(function(r){return r.id!==e.id});save();render();toast('Removed')}
   else if(a==='logo'){S.logo=$('c96').toDataURL('image/jpeg',.85);save();render();toast('Logo set')}
   else if(a==='dl'){$(e.c).toBlob(function(b){var u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=e.n;l.click();setTimeout(function(){URL.revokeObjectURL(u)},4000)})}
